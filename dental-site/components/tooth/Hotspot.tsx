@@ -1,7 +1,8 @@
 "use client";
 
-import { Html } from "@react-three/drei";
-import { useCallback, useState } from "react";
+import { Billboard, Html } from "@react-three/drei";
+import type { ThreeEvent } from "@react-three/fiber";
+import { useState } from "react";
 
 import type { ServiceId } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,10 @@ type HotspotProps = {
   onSelect: (id: ServiceId) => void;
 };
 
+/**
+ * 3D ring + center dot (Billboard) instead of large Html sprites — Html + high
+ * distanceFactor was dominating the canvas and reading as broken “teal discs”.
+ */
 export function Hotspot({
   position,
   serviceId,
@@ -21,55 +26,59 @@ export function Hotspot({
 }: HotspotProps) {
   const [hovered, setHovered] = useState(false);
 
-  const handleClick = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      onSelect(serviceId);
-    },
-    [onSelect, serviceId],
-  );
+  const handleClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    onSelect(serviceId);
+  };
 
   return (
     <group position={position}>
-      <Html
-        center
-        distanceFactor={10}
-        zIndexRange={[100, 0]}
-        style={{ pointerEvents: "auto" }}
-      >
-        <div className="relative flex flex-col items-center">
-          <button
-            type="button"
-            className={cn(
-              "relative flex size-3 items-center justify-center rounded-full border border-primary/40 bg-accent shadow-sm outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring",
-              hovered && "scale-110",
-            )}
-            aria-label={`${label} service hotspot`}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-            onFocus={() => setHovered(true)}
-            onBlur={() => setHovered(false)}
-            onClick={handleClick}
-          >
-            {hovered ? (
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent/50 opacity-60" />
-            ) : null}
-            <span className="relative z-10 size-1.5 rounded-full bg-primary" />
-          </button>
+      <Billboard follow>
+        <group
+          onClick={handleClick}
+          onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+            e.stopPropagation();
+            setHovered(true);
+          }}
+          onPointerOut={(e: ThreeEvent<PointerEvent>) => {
+            e.stopPropagation();
+            setHovered(false);
+          }}
+        >
+          <mesh scale={hovered ? 1.15 : 1}>
+            <torusGeometry args={[0.052, 0.014, 12, 32]} />
+            <meshStandardMaterial
+              color="#7fd1c1"
+              emissive="#1f6f6a"
+              emissiveIntensity={hovered ? 0.45 : 0.18}
+              metalness={0.25}
+              roughness={0.35}
+            />
+          </mesh>
+          <mesh>
+            <sphereGeometry args={[0.018, 12, 12]} />
+            <meshStandardMaterial color="#1f6f6a" roughness={0.35} metalness={0.15} />
+          </mesh>
+        </group>
+      </Billboard>
+      {hovered ? (
+        <Html
+          position={[0, 0.12, 0]}
+          center
+          distanceFactor={3.2}
+          style={{ pointerEvents: "none" }}
+          zIndexRange={[200, 0]}
+        >
           <div
             className={cn(
-              "mt-2 whitespace-nowrap rounded-md border border-border bg-card/95 px-2 py-1 text-[10px] font-medium text-foreground shadow-sm backdrop-blur-sm transition-opacity",
-              hovered ? "opacity-100" : "opacity-0",
+              "whitespace-nowrap rounded-md border border-border bg-card/95 px-2 py-1 text-[10px] font-medium text-foreground shadow-sm backdrop-blur-sm",
             )}
-            aria-hidden={!hovered}
           >
             {label}
-            <span className="block text-[9px] text-muted-foreground">
-              Tap to learn more
-            </span>
+            <span className="block text-[9px] text-muted-foreground">Click to learn more</span>
           </div>
-        </div>
-      </Html>
+        </Html>
+      ) : null}
     </group>
   );
 }

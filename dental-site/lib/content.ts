@@ -125,10 +125,10 @@ export const toothHotspots: {
   label: string;
   position: [number, number, number];
 }[] = [
-  { id: "whitening", label: "Whitening", position: [0.42, 0.55, 0.28] },
-  { id: "implants", label: "Implants", position: [-0.48, -0.35, 0.22] },
-  { id: "invisalign", label: "Invisalign", position: [0.05, 0.12, 0.62] },
-  { id: "cleaning", label: "Cleanings", position: [0.55, -0.05, -0.28] },
+  { id: "whitening", label: "Whitening", position: [0.34, 0.5, 0.32] },
+  { id: "implants", label: "Implants", position: [-0.36, -0.26, 0.24] },
+  { id: "invisalign", label: "Invisalign", position: [0.04, 0.36, 0.4] },
+  { id: "cleaning", label: "Cleanings", position: [0.42, -0.06, -0.22] },
 ];
 
 export const team = [

@@ -1,34 +1,32 @@
 "use client";
 
-import { MeshDistortMaterial } from "@react-three/drei";
-import { useRef } from "react";
-import * as THREE from "three";
-
+/**
+ * Stylized molar: root (capsule) + crown (slightly flattened sphere).
+ * Avoids MeshDistortMaterial — it can collapse/warp meshes badly on some GPUs.
+ */
 export function ProceduralTooth() {
-  const crown = useRef<THREE.Mesh>(null);
-
   return (
     <group>
-      <mesh castShadow receiveShadow position={[0, -0.15, 0]}>
-        <capsuleGeometry args={[0.34, 0.75, 12, 32]} />
+      {/* Root / body */}
+      <mesh castShadow receiveShadow position={[0, -0.22, 0]}>
+        <capsuleGeometry args={[0.32, 0.52, 10, 28]} />
         <meshPhysicalMaterial
-          color="#f4f7f6"
-          roughness={0.38}
-          metalness={0.04}
-          clearcoat={0.25}
-          clearcoatRoughness={0.35}
+          color="#f2f6f5"
+          roughness={0.42}
+          metalness={0.05}
+          clearcoat={0.2}
+          clearcoatRoughness={0.4}
         />
       </mesh>
-      <mesh castShadow receiveShadow ref={crown} position={[0, 0.58, 0]}>
-        <sphereGeometry args={[0.4, 48, 48]} />
-        <MeshDistortMaterial
+      {/* Crown — subtle cusp feel via scale, not vertex distortion */}
+      <mesh castShadow receiveShadow position={[0, 0.42, 0]} scale={[1.02, 0.88, 1.06]}>
+        <sphereGeometry args={[0.38, 40, 40]} />
+        <meshPhysicalMaterial
           color="#eef3f1"
-          roughness={0.22}
-          metalness={0.06}
-          clearcoat={0.55}
-          clearcoatRoughness={0.2}
-          distort={0.08}
-          speed={1.2}
+          roughness={0.28}
+          metalness={0.08}
+          clearcoat={0.45}
+          clearcoatRoughness={0.22}
         />
       </mesh>
     </group>

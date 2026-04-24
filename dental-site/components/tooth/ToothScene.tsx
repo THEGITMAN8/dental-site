@@ -39,7 +39,7 @@ function SceneContent({
 
   return (
     <>
-      <PerspectiveCamera makeDefault position={[0, 0.1, 3.2]} fov={42} />
+      <PerspectiveCamera makeDefault position={[0, 0.08, 4.25]} fov={36} />
       <color attach="background" args={["#fafaf7"]} />
       <ambientLight intensity={0.55} />
       <directionalLight
@@ -58,7 +58,7 @@ function SceneContent({
       />
       <Suspense fallback={null}>
         <Environment preset="studio" />
-        <group position={[0, -0.05, 0]}>
+        <group position={[0, 0, 0]} scale={1.15}>
           <ProceduralTooth />
           {toothHotspots.map((h) => (
             <Hotspot
@@ -71,11 +71,11 @@ function SceneContent({
           ))}
         </group>
         <ContactShadows
-          position={[0, -0.95, 0]}
-          opacity={0.35}
-          scale={9}
-          blur={2.4}
-          far={4}
+          position={[0, -0.62, 0]}
+          opacity={0.32}
+          scale={4.5}
+          blur={2.2}
+          far={2.8}
         />
       </Suspense>
       <OrbitControls
